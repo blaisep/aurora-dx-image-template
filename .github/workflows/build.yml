@@ -148,6 +148,18 @@ jobs:
         # https://github.com/containers/container-libs/issues/388
         with:
           cosign-release: 'v2.6.3'
+      - name: Check if the key is properly set
+        run: |
+          echo "$COSIGN_PRIVATE_KEY" | head -c 50
+        
+      - name: Verify the key format starts correctly
+        run: |
+          echo "$COSIGN_PRIVATE_KEY" | grep -o "^-----BEGIN"
+        
+      - name: Try with a file instead (if possible)
+        run: |
+          export COSIGN_KEY_PATH=/path/to/private.key
+          cosign sign -y --key $COSIGN_KEY_PATH ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
 
       - name: Sign container image
         id: sign-image
